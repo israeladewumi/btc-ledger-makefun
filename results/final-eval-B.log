@@ -1,0 +1,16 @@
+=== B exact walk-forward ===
+fold     n    v2 mean    v4 mean       diff     v4 med   v4 meanF   v4 medDD   v4 wstDD  v4 medTr
+0       59   0.997440   0.997440  +0.000000   0.997471   0.998738     0.128%      0.28%         2
+1       59   0.997400   0.997712  +0.000312   0.997767   0.998887     0.112%      0.26%         2
+2       60   0.998170   0.998247  +0.000077   0.997599   1.000122     0.123%      2.07%       2.0
+3       59   0.997733   0.997729  -0.000004   0.997677   0.999169     0.119%      1.16%         2
+4       59   0.997602   0.997602  +0.000000   0.997696   0.998805     0.115%      0.30%         2
+5       60   0.997788   0.997790  +0.000002   0.997811   0.999193     0.113%      1.31%       2.0
+tune 0-3: v2 mean=0.997688 v4 mean=0.997784 diff=+0.000096 | v2 med=0.997592 v4 med=0.997588 | win=0.025 ties=226 | v4 worstDD=2.07% P>1.02=0.004 P>1.05=0.004
+held 4-5: v2 mean=0.997696 v4 mean=0.997697 diff=+0.000001 | v2 med=0.997756 v4 med=0.997756 | win=0.008 ties=117 | v4 worstDD=1.31% P>1.02=0.000 P>1.05=0.000
+all: v2 mean=0.997690 v4 mean=0.997755 diff=+0.000064 | v2 med=0.997666 v4 med=0.997659 | win=0.020 ties=343 | v4 worstDD=2.07% P>1.02=0.003 P>1.05=0.003
+practice: v2 score=1001759043939 F=1005539641005 dd=0.3760% tr=4
+practice: v4 score=1003667197187 F=1018543514993 dd=1.4605% tr=7 entries=1 fills=[(132, 'ETH', 'buy', 'fallback'), (134, 'ETH', 'sell', 'fallback'), (243, 'ETH', 'buy', 'trend'), (247, 'ETH', 'buy', 'trend'), (249, 'ETH', 'buy', 'trend'), (250, 'ETH', 'buy', 'trend'), (281, 'ETH', 'sell', 'flatten')]
+practice v2 equity at steps 0/72/144/216/288: 1.000000 1.000000 0.999077 0.999077 1.005540
+practice v4 equity at steps 0/72/144/216/288: 1.000000 1.000000 0.999077 0.999077 1.018544
+SWAP GATE: dev PASS | held-out mean PASS | held-out median PASS

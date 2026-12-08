@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BTC Ledger v3 entry for the make.fun bounty
+"""BTC Ledger v4 entry for the make.fun bounty
 "BTC Ledger: Trade 3 Assets, Keep the Most BTC"
 (u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4).
 
@@ -13,18 +13,26 @@ drawdown) over 288 fifteen-minute steps, 0.3% fee, 20% minimum trade.
 The bot holds BTC cash by default and takes one dip-timed minimal
 round trip to satisfy the >=1 filled trade rule. It compounds only in
 confirmed broad ETH trends: ETH's 48-step (12h) return must exceed
-4.75% while every asset is rising (breadth 3), with trend-strength,
-efficiency-ratio and volatility-scaled-momentum confirmation, entered
-on a pullback dip or a decisive breakout thrust. SOL and RAY trend
+4.75% while every asset is up more than 2% over 12h (breadth 3), with
+trend-strength, efficiency-ratio and volatility-scaled-momentum
+confirmation, entered on a pullback dip or a decisive breakout
+thrust, and only up to step 250 (later entries cannot earn back the
+0.6% round-trip fee before the step-280 flatten). SOL and RAY trend
 entries are disabled: across 356 walk-forward windows their strength
 reverted, while ETH episodes carried the profit. Size is set by a
 fixed risk budget divided by the stop distance (calm trends get large
-size, violent ones the minimum), capped at 70%. Exits protect the
-(1 - worst drawdown) factor: volatility-scaled trailing/entry stops
-with an 1.8% minimum stop (bounds low-volatility oversizing), a shock
-exit that only fires on losing positions, trend-flip and fade exits,
-a 72-step time exit, flattening at step 280, and a drawdown governor
-plus brake that shrink and halt trading as drawdown deepens. The bot
+size, violent ones the minimum), capped at 70%, and winning trends
+are pyramided: up to three full-size adds at new highs after a
+0.6% gain with trend-strength intact, so confirmed trends compound
+while the trailing stop keeps the give-back bounded. Exits protect
+the (1 - worst drawdown) factor: volatility-scaled trailing/entry
+stops with a 1.8% minimum stop (bounds low-volatility oversizing), a
+shock exit that only fires on losing positions, trend-flip and fade
+exits, a 72-step time exit, flattening at step 280, and a drawdown
+governor plus a 1.5% brake that shrink and halt trading as drawdown
+deepens. High-frequency rotation was tested and rejected: net of the
+0.6% round-trip fee it loses in every walk-forward fold (see
+STRATEGY.md), so activity stays rare and conditional. The bot
 replicates the engine ledger exactly (next-step fills at the open,
 fee flooring, equity at latest closes) so decisions use the grader's
 numbers. Pure stdlib, deterministic.
@@ -60,12 +68,12 @@ P = dict(
     r48_min_ray=0.06,
     z48_floor=1.5,
     br_min=3,
-    br_ret=0.015,
+    br_ret=0.02,          # breadth bar raised: every asset up >2% over 12h
     rank_first=False,
     vol_max=0.006,
     mom8_positive=True,
     # sizing: risk budget / stop distance, drawdown-governed
-    risk_budget=0.011,
+    risk_budget=0.005,
     risk_mult_sol=0.0,    # SOL/RAY trend entries disabled (reversion)
     risk_mult_ray=0.0,
     pullback_mode="r8neg_or_break",
@@ -90,12 +98,12 @@ P = dict(
     tp_gain=None,
     time_exit=72,
     flatten_step=280,
-    last_entry_step=262,
+    last_entry_step=250,  # late entries cannot repay the round-trip fee
     # pyramid + rotation + re-entry
-    pyr_enabled=False,
-    pyr_gain=0.012,
-    pyr_max=2,
-    pyr_frac=0.6,
+    pyr_enabled=True,     # compound confirmed trends at new highs
+    pyr_gain=0.006,
+    pyr_max=3,
+    pyr_frac=1.0,
     rot_enabled=True,
     rot_margin=1.0,
     reentry_z_add=0.3,
@@ -119,7 +127,7 @@ P = dict(
     dip_last_step=200,
     dip_max_entries=2,
     # portfolio brake / discipline
-    brake_dd=0.02,
+    brake_dd=0.015,       # liquidate earlier: drawdown is taxed on final BTC
     brake_cooldown=48,
     brake2_dd=0.035,
     max_entries=3,
@@ -528,7 +536,7 @@ class Core:
                 self.rot_until = step + 4
                 return sell("rotation", snap["z48"])
 
-        # pyramid into a winner at new highs (disabled in shipped params)
+        # pyramid into a winner at new highs (full-size adds, config D)
         pyr_z_floor = (p["z48_floor"] - 0.3) if p["entry_mode"] == "r48" else (p["z_min"] - 0.3)
         if (
             p["pyr_enabled"] and m.pyr_count < p["pyr_max"]
